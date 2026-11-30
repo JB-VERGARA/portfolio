@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -27,7 +28,6 @@ function loadGoogleAnalytics() {
   const gaWindow = window as unknown as Record<string, unknown>;
   const gaDisableKey = `ga-disable-${GA_ID}`;
 
-  // Re-enable an existing GA installation
   if (window.__gaLoaded) {
     gaWindow[gaDisableKey] = false;
 
@@ -47,7 +47,6 @@ function loadGoogleAnalytics() {
     window.dataLayer.push(args);
   };
 
-  // Initialize consent mode
   window.gtag("consent", "default", {
     analytics_storage: "denied",
   });
@@ -127,7 +126,6 @@ export default function CookieConsent() {
       handleHashChange
     );
 
-    // Handle direct visits with the preferences hash
     if (window.location.hash === "#cookie-preferences") {
       handleHashChange();
     }
@@ -158,7 +156,6 @@ export default function CookieConsent() {
         JSON.stringify(consent)
       );
     } catch {
-      // Do not enable analytics if consent cannot be saved.
       if (analytics) {
         setAnalyticsEnabled(false);
         return;
@@ -185,7 +182,6 @@ export default function CookieConsent() {
     if (analytics) {
       loadGoogleAnalytics();
     } else {
-      // Disable further Google Analytics collection
       gaWindow[`ga-disable-${GA_ID}`] = true;
 
       if (window.gtag) {
@@ -202,7 +198,15 @@ export default function CookieConsent() {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="
+        fixed inset-0 z-[9999]
+        flex items-center justify-center
+        overflow-y-auto overscroll-contain
+        bg-black/60
+        px-4 py-5
+        sm:px-6 sm:py-8
+        backdrop-blur-sm
+      "
       role="presentation"
     >
       <div
@@ -210,18 +214,29 @@ export default function CookieConsent() {
         aria-modal="true"
         aria-labelledby="cookie-title"
         className="
-          w-full max-w-xl overflow-hidden
-          rounded-2xl border border-[var(--border)]
-          bg-[var(--background)] text-[var(--foreground)]
+          mx-auto flex w-full max-w-xl
+          max-h-[calc(100dvh-2.5rem)]
+          flex-col overflow-hidden
+          rounded-2xl
+          border border-[var(--border)]
+          bg-[var(--background)]
+          text-[var(--foreground)]
           shadow-2xl
+          sm:max-h-[calc(100dvh-4rem)]
         "
       >
-        <div className="p-6 sm:p-8">
-
+        {/* SCROLLABLE CONTENT */}
+        <div
+          className="
+            min-h-0 flex-1
+            overflow-y-auto overscroll-contain
+            p-5 sm:p-8
+          "
+        >
           {/* HEADER */}
           <div className="mb-8 flex items-center justify-between">
             <span className="text-xs uppercase tracking-[0.25em] opacity-50">
-              John Bryan Vergara — Personal Portfolio
+              JBV — Personal Portfolio
             </span>
 
             <span className="text-xl" aria-hidden="true">
@@ -259,10 +274,12 @@ export default function CookieConsent() {
                 <button
                   onClick={() => saveConsent(true)}
                   className="
-                    w-full rounded-full bg-[var(--foreground)]
-                    px-6 py-3.5 text-sm font-medium
-                    text-[var(--background)] transition-opacity
-                    hover:opacity-80
+                    w-full rounded-full
+                    bg-[var(--foreground)]
+                    px-6 py-3.5
+                    text-sm font-medium
+                    text-[var(--background)]
+                    transition-opacity hover:opacity-80
                   "
                 >
                   Accept
@@ -271,8 +288,10 @@ export default function CookieConsent() {
                 <button
                   onClick={() => saveConsent(false)}
                   className="
-                    w-full rounded-full border border-[var(--border)]
-                    px-6 py-3.5 text-sm transition-colors
+                    w-full rounded-full
+                    border border-[var(--border)]
+                    px-6 py-3.5
+                    text-sm transition-colors
                     hover:bg-[var(--foreground)]/5
                   "
                 >
@@ -282,7 +301,8 @@ export default function CookieConsent() {
                 <button
                   onClick={() => setView("policy")}
                   className="
-                    w-full py-3 text-xs uppercase
+                    w-full py-3
+                    text-xs uppercase
                     tracking-[0.18em] opacity-50
                     transition-opacity hover:opacity-100
                   "
@@ -307,12 +327,12 @@ export default function CookieConsent() {
                 Privacy & Cookie Policy
               </h2>
 
-              <div className="max-h-[45vh] space-y-7 overflow-y-auto pr-3 text-sm leading-relaxed">
-
+              <div className="space-y-7 pr-1 text-sm leading-relaxed">
                 <section>
                   <h3 className="mb-2 font-medium">
                     01. Information we collect
                   </h3>
+
                   <p className="opacity-65">
                     This portfolio may collect basic technical
                     and usage information, including browser type,
@@ -326,6 +346,7 @@ export default function CookieConsent() {
                   <h3 className="mb-2 font-medium">
                     02. How information is used
                   </h3>
+
                   <p className="opacity-65">
                     Information helps understand website traffic,
                     identify popular content, evaluate performance,
@@ -337,6 +358,7 @@ export default function CookieConsent() {
                   <h3 className="mb-2 font-medium">
                     03. Google Analytics
                   </h3>
+
                   <p className="opacity-65">
                     This website uses Google Analytics 4,
                     a service provided by Google, to analyze
@@ -349,40 +371,60 @@ export default function CookieConsent() {
                     href="https://policies.google.com/privacy"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-block underline underline-offset-4 opacity-70 hover:opacity-100"
+                    className="
+                      mt-2 inline-block
+                      underline underline-offset-4
+                      opacity-70 hover:opacity-100
+                    "
                   >
                     Google's Privacy Policy ↗
                   </a>
                 </section>
 
                 <section>
-                  <h3 className="mb-2 font-medium">
+                  <h3 className="mb-3 font-medium">
                     04. Cookies and browser storage
                   </h3>
-                  <p className="opacity-65">
-                    This website uses browser storage to remember certain preferences and improve your browsing experience.
-                </p>
-                <br></br>
-                    <ul className="list-disc space-y-2 pl-5 opacity-65">
-                        <li>
-                        Theme preference Your selected appearance
-                        (Original, Dark, or Artistic) may be stored locally in your
-                        browser so it remains consistent between visits.
-                        </li>
 
-                        <li>
-                       Consent preference: Your cookie and analytics
-                        choices may be stored locally to remember your decision.
-                        </li>
+                  <p className="mb-4 opacity-65">
+                    This website uses browser storage to remember
+                    certain preferences and improve your browsing
+                    experience.
+                  </p>
 
-                        <li>
-                        Analytics: Google Analytics may use cookies
-                        and similar technologies only after you grant analytics consent.
-                        </li>
-                    </ul>
-                <br></br>
-                 <p className="opacity-65">
-                    These preferences are stored in your browser and are not used to identify you personally. You can clear locally stored data through your browser settings at any time.
+                  <ul className="list-disc space-y-3 pl-5 opacity-65">
+                    <li>
+                      <strong className="font-medium text-[var(--foreground)]">
+                        Theme preference:
+                      </strong>{" "}
+                      Your selected appearance (Original, Dark, or
+                      Artistic) may be stored locally in your browser
+                      so it remains consistent between visits.
+                    </li>
+
+                    <li>
+                      <strong className="font-medium text-[var(--foreground)]">
+                        Consent preference:
+                      </strong>{" "}
+                      Your cookie and analytics choices may be stored
+                      locally to remember your decision.
+                    </li>
+
+                    <li>
+                      <strong className="font-medium text-[var(--foreground)]">
+                        Analytics:
+                      </strong>{" "}
+                      Google Analytics may use cookies and similar
+                      technologies only after you grant analytics
+                      consent.
+                    </li>
+                  </ul>
+
+                  <p className="mt-4 opacity-65">
+                    These preferences are stored in your browser
+                    and are not used to identify you personally.
+                    You can clear locally stored data through
+                    your browser settings at any time.
                   </p>
                 </section>
 
@@ -390,6 +432,7 @@ export default function CookieConsent() {
                   <h3 className="mb-2 font-medium">
                     05. Third-party services
                   </h3>
+
                   <p className="opacity-65">
                     Google may process analytics information
                     according to its own privacy practices.
@@ -402,6 +445,7 @@ export default function CookieConsent() {
                   <h3 className="mb-2 font-medium">
                     06. Your choices
                   </h3>
+
                   <p className="opacity-65">
                     You may reject optional analytics, withdraw
                     consent, or change your preferences at any
@@ -413,6 +457,7 @@ export default function CookieConsent() {
                   <h3 className="mb-2 font-medium">
                     07. Contact
                   </h3>
+
                   <p className="opacity-65">
                     For privacy-related questions or requests,
                     contact:
@@ -420,12 +465,14 @@ export default function CookieConsent() {
 
                   <a
                     href="mailto:vergarajohnbryan.dev@gmail.com"
-                    className="mt-2 inline-block underline underline-offset-4"
+                    className="
+                      mt-2 inline-block
+                      underline underline-offset-4
+                    "
                   >
                     vergarajohnbryan.dev@gmail.com
                   </a>
                 </section>
-
               </div>
 
               <p className="mt-6 text-[10px] uppercase tracking-widest opacity-35">
@@ -435,8 +482,9 @@ export default function CookieConsent() {
               <button
                 onClick={() => setView("consent")}
                 className="
-                  mt-6 w-full rounded-full border
-                  border-[var(--border)] px-6 py-3
+                  mt-6 w-full rounded-full
+                  border border-[var(--border)]
+                  px-6 py-3
                   text-sm transition-colors
                   hover:bg-[var(--foreground)]/5
                 "
@@ -461,9 +509,11 @@ export default function CookieConsent() {
               </h2>
 
               <div className="space-y-5">
-
                 {/* ESSENTIAL STORAGE */}
-                <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
+                <div className="
+                  flex items-start justify-between gap-4
+                  border-b border-[var(--border)] pb-5
+                ">
                   <div>
                     <h3 className="text-sm font-medium">
                       Essential storage
@@ -481,7 +531,10 @@ export default function CookieConsent() {
                 </div>
 
                 {/* ANALYTICS */}
-                <label className="flex cursor-pointer items-start justify-between gap-4">
+                <label className="
+                  flex cursor-pointer items-start
+                  justify-between gap-4
+                ">
                   <div>
                     <h3 className="text-sm font-medium">
                       Analytics cookies
@@ -502,7 +555,6 @@ export default function CookieConsent() {
                     className="mt-1 h-5 w-5 accent-current"
                   />
                 </label>
-
               </div>
 
               <button
@@ -511,8 +563,8 @@ export default function CookieConsent() {
                   mt-8 w-full rounded-full
                   bg-[var(--foreground)] px-6 py-3.5
                   text-sm font-medium
-                  text-[var(--background)] transition-opacity
-                  hover:opacity-80
+                  text-[var(--background)]
+                  transition-opacity hover:opacity-80
                 "
               >
                 Save preferences
@@ -521,7 +573,8 @@ export default function CookieConsent() {
               <button
                 onClick={() => setView("policy")}
                 className="
-                  mt-3 w-full py-3 text-xs uppercase
+                  mt-3 w-full py-3
+                  text-xs uppercase
                   tracking-[0.18em] opacity-50
                   hover:opacity-100
                 "
@@ -530,16 +583,21 @@ export default function CookieConsent() {
               </button>
             </>
           )}
-
         </div>
 
-        {/* FOOTER */}
-        <div className="border-t border-[var(--border)] px-6 py-4 sm:px-8">
-          <p className="text-[10px] uppercase tracking-[0.15em] opacity-35">
+        {/* FIXED FOOTER */}
+        <div className="
+          shrink-0 border-t border-[var(--border)]
+          px-5 py-4 sm:px-8
+        ">
+          <p className="
+            text-center
+  text-[10px] uppercase
+  tracking-[0.15em] opacity-35
+          ">
             Good design knows where to draw the line.
           </p>
         </div>
-
       </div>
     </div>
   );
