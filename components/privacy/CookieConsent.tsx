@@ -1,9 +1,11 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 const GA_ID = "G-NDFLGVYVCM";
+const GA_SCRIPT_URL = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
 const CONSENT_KEY = "jbv-cookie-consent-v1";
 
 type Consent = {
@@ -17,64 +19,186 @@ declare global {
   interface Window {
     dataLayer: unknown[];
     gtag: (...args: unknown[]) => void;
+
     __gaLoaded?: boolean;
+    __gaConfigured?: boolean;
+    __gaScriptLoading?: boolean;
+    __gaQueueInitialized?: boolean;
+
+    google_tag_manager?: Record<string, unknown>;
   }
 }
 
-// Google Analytics loader
+// ==========================================
+// GOOGLE ANALYTICS
+// ==========================================
+
 function loadGoogleAnalytics() {
   if (typeof window === "undefined") return;
 
-  const gaWindow = window as unknown as Record<string, unknown>;
   const gaDisableKey = `ga-disable-${GA_ID}`;
 
-  if (window.__gaLoaded) {
-    gaWindow[gaDisableKey] = false;
+  // Make sure the dataLayer exists.
+  window.dataLayer = window.dataLayer || [];
 
-    window.gtag("consent", "update", {
-      analytics_storage: "granted",
+  // Use Google's standard gtag queue initialization.
+  // This also replaces an older queue function during HMR.
+  if (!window.__gaQueueInitialized) {
+    window.gtag = function () {
+      window.dataLayer.push(arguments);
+    };
+
+    window.__gaQueueInitialized = true;
+  }
+
+  // Re-enable analytics after explicit consent.
+ (window as unknown as Record<string, unknown>)[gaDisableKey] = false;
+
+  // Initialize GA4 only once.
+  if (!window.__gaConfigured) {
+    // Default consent: deny optional tracking.
+    window.gtag("consent", "default", {
+      analytics_storage: "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
     });
 
-    window.gtag("config", GA_ID);
+    // The visitor has explicitly granted analytics consent.
+    window.gtag("consent", "update", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+
+    // Initialize Google Analytics.
+    window.gtag("js", new Date());
+
+    // Disable automatic page views.
+    // Page views are sent manually below.
+    window.gtag("config", GA_ID, {
+      send_page_view: false,
+    });
+
+    window.__gaConfigured = true;
+  } else {
+    // Update consent if GA4 was already initialized.
+    window.gtag("consent", "update", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+  }
+
+  // Check whether the Google tag script already exists.
+  const existingScript =
+    document.querySelector<HTMLScriptElement>(
+      `script[src="${GA_SCRIPT_URL}"]`
+    );
+
+  if (existingScript) {
+    // The tag may already have loaded before this function ran.
+    if (window.google_tag_manager?.[GA_ID]) {
+      window.__gaLoaded = true;
+      window.__gaScriptLoading = false;
+      return;
+    }
+
+    // Avoid attaching duplicate listeners.
+    if (window.__gaScriptLoading) return;
+
+    window.__gaScriptLoading = true;
+
+    existingScript.addEventListener(
+      "load",
+      () => {
+        window.__gaLoaded = true;
+        window.__gaScriptLoading = false;
+
+        if (process.env.NODE_ENV === "development") {
+          console.info("[GA4] Google Analytics loaded successfully.");
+        }
+      },
+      { once: true }
+    );
+
+    existingScript.addEventListener(
+      "error",
+      () => {
+        window.__gaLoaded = false;
+        window.__gaScriptLoading = false;
+
+        console.error("[GA4] Failed to load Google Analytics.");
+      },
+      { once: true }
+    );
+
     return;
   }
 
-  gaWindow[gaDisableKey] = false;
+  // Reset stale loading state if no script exists.
+  window.__gaLoaded = false;
+  window.__gaScriptLoading = false;
 
-  window.dataLayer = window.dataLayer || [];
-
-  window.gtag = (...args: unknown[]) => {
-    window.dataLayer.push(args);
-  };
-
-  window.gtag("consent", "default", {
-    analytics_storage: "denied",
-  });
-
-  window.gtag("consent", "update", {
-    analytics_storage: "granted",
-  });
-
-  window.gtag("js", new Date());
-  window.gtag("config", GA_ID);
-
+  // Create the Google Analytics script.
   const script = document.createElement("script");
 
   script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+  script.src = GA_SCRIPT_URL;
+
+  script.onload = () => {
+    window.__gaLoaded = true;
+    window.__gaScriptLoading = false;
+
+    if (process.env.NODE_ENV === "development") {
+      console.info("[GA4] Google Analytics loaded successfully.");
+    }
+  };
+
+  script.onerror = () => {
+    window.__gaLoaded = false;
+    window.__gaScriptLoading = false;
+
+    console.error(
+      "[GA4] Failed to load Google Analytics. Check your network or content blockers."
+    );
+
+    script.remove();
+  };
+
+  window.__gaScriptLoading = true;
 
   document.head.appendChild(script);
-
-  window.__gaLoaded = true;
 }
 
+// ==========================================
+// CONSENT MANAGEMENT
+// ==========================================
+
 export default function CookieConsent() {
+  const pathname = usePathname();
+
   const [hasChoice, setHasChoice] = useState<boolean | null>(null);
   const [view, setView] = useState<View>("consent");
+
+  // Actual saved analytics consent.
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
+
+  // Separate draft for the preferences checkbox.
+  const [preferencesAnalytics, setPreferencesAnalytics] =
+    useState(false);
+
   const [forceOpen, setForceOpen] = useState(false);
 
-  // Restore consent and register preference listeners
+  // Prevent duplicate page views.
+  const lastTrackedPage = useRef<string | null>(null);
+
+  // ==========================================
+  // RESTORE SAVED CONSENT
+  // ==========================================
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem(CONSENT_KEY);
@@ -84,12 +208,15 @@ export default function CookieConsent() {
 
         if (typeof consent.analytics === "boolean") {
           setAnalyticsEnabled(consent.analytics);
+          setPreferencesAnalytics(consent.analytics);
           setHasChoice(true);
 
           if (consent.analytics) {
             loadGoogleAnalytics();
           } else {
-            const gaWindow = window as unknown as Record<string, unknown>;
+            const gaWindow =
+              window as unknown as Record<string, unknown>;
+
             gaWindow[`ga-disable-${GA_ID}`] = true;
           }
         } else {
@@ -101,16 +228,22 @@ export default function CookieConsent() {
     } catch {
       setHasChoice(false);
     }
+  }, []);
 
-    // Footer preference event
+  // ==========================================
+  // FOOTER PREFERENCE EVENTS
+  // ==========================================
+
+  useEffect(() => {
     const openPreferences = () => {
+      setPreferencesAnalytics(analyticsEnabled);
       setView("preferences");
       setForceOpen(true);
     };
 
-    // Footer hash navigation
     const handleHashChange = () => {
       if (window.location.hash === "#cookie-preferences") {
+        setPreferencesAnalytics(analyticsEnabled);
         setView("preferences");
         setForceOpen(true);
       }
@@ -141,9 +274,54 @@ export default function CookieConsent() {
         handleHashChange
       );
     };
-  }, []);
+  }, [analyticsEnabled]);
 
-  // Save visitor preferences
+  // ==========================================
+  // TRACK PAGE VIEWS
+  // ==========================================
+
+  useEffect(() => {
+    // Never track without saved consent.
+    if (!analyticsEnabled) {
+      lastTrackedPage.current = null;
+      return;
+    }
+
+    if (
+      typeof window.gtag !== "function" ||
+      !window.__gaConfigured
+    ) {
+      return;
+    }
+
+    const currentPage =
+      pathname + window.location.search;
+
+    // Prevent duplicate page views.
+    if (lastTrackedPage.current === currentPage) {
+      return;
+    }
+
+    lastTrackedPage.current = currentPage;
+
+    window.gtag("event", "page_view", {
+      send_to: GA_ID,
+      page_title: document.title,
+      page_location: window.location.href,
+      page_path: currentPage,
+      page_referrer: document.referrer,
+      debug_mode: process.env.NODE_ENV === "development",
+    });
+
+    if (process.env.NODE_ENV === "development") {
+      console.info("[GA4] Page view queued:", currentPage);
+    }
+  }, [analyticsEnabled, pathname]);
+
+  // ==========================================
+  // SAVE CONSENT
+  // ==========================================
+
   const saveConsent = (analytics: boolean) => {
     const consent: Consent = {
       analytics,
@@ -158,15 +336,17 @@ export default function CookieConsent() {
     } catch {
       if (analytics) {
         setAnalyticsEnabled(false);
+        setPreferencesAnalytics(false);
         return;
       }
     }
 
     setAnalyticsEnabled(analytics);
+    setPreferencesAnalytics(analytics);
     setHasChoice(true);
     setForceOpen(false);
 
-    // Clean up the preferences URL
+    // Clean up the preferences URL.
     if (window.location.hash === "#cookie-preferences") {
       window.history.replaceState(
         null,
@@ -177,18 +357,28 @@ export default function CookieConsent() {
 
     setView("consent");
 
-    const gaWindow = window as unknown as Record<string, unknown>;
+    const gaWindow =
+      window as unknown as Record<string, unknown>;
 
     if (analytics) {
+      // Load or re-enable GA4.
       loadGoogleAnalytics();
     } else {
+      // Disable future Google Analytics collection.
       gaWindow[`ga-disable-${GA_ID}`] = true;
 
       if (window.gtag) {
         window.gtag("consent", "update", {
           analytics_storage: "denied",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied",
         });
       }
+
+      // Reset page tracking so a future re-consent
+      // can send a fresh page view.
+      lastTrackedPage.current = null;
     }
   };
 
@@ -548,9 +738,9 @@ export default function CookieConsent() {
 
                   <input
                     type="checkbox"
-                    checked={analyticsEnabled}
+                    checked={preferencesAnalytics}
                     onChange={(e) =>
-                      setAnalyticsEnabled(e.target.checked)
+                      setPreferencesAnalytics(e.target.checked)
                     }
                     className="mt-1 h-5 w-5 accent-current"
                   />
@@ -558,7 +748,7 @@ export default function CookieConsent() {
               </div>
 
               <button
-                onClick={() => saveConsent(analyticsEnabled)}
+                onClick={() => saveConsent(preferencesAnalytics)}
                 className="
                   mt-8 w-full rounded-full
                   bg-[var(--foreground)] px-6 py-3.5
@@ -592,8 +782,8 @@ export default function CookieConsent() {
         ">
           <p className="
             text-center
-  text-[10px] uppercase
-  tracking-[0.15em] opacity-35
+            text-[10px] uppercase
+            tracking-[0.15em] opacity-35
           ">
             Good design knows where to draw the line.
           </p>
