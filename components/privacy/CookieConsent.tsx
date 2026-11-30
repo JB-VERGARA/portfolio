@@ -221,7 +221,7 @@ export default function CookieConsent() {
           {/* HEADER */}
           <div className="mb-8 flex items-center justify-between">
             <span className="text-xs uppercase tracking-[0.25em] opacity-50">
-              JBV — Personal Portfolio
+              John Bryan Vergara — Personal Portfolio
             </span>
 
             <span className="text-xl" aria-hidden="true">
