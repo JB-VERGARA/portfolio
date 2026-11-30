@@ -27,7 +27,7 @@ export default function Cursor() {
         fixed
         left-0
         top-0
-        z-[9999]
+        z-[10000]
         hidden
         h-6
         w-6

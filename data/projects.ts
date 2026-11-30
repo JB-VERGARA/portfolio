@@ -91,37 +91,6 @@ export const projects: Project[] = [
 
   gallery: [],
 },
-
-  {
-    slug: "three-j-print-center",
-    title: "Three J Print Center",
-    description:
-      "A responsive business website designed to showcase printing products and services while making information easier for customers to discover.",
-    year: "2024",
-    categories: ["Development", "Design"],
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Node.js"],
-    featured: true,
-    image: "/projects/3jprintcenter.webp",
-
-    live: "https://3jprintcenter.vercel.app/",
-
-    role: "UX-Designer & Developer",
-
-    overview:
-      "A business website developed for Three J Print Center to establish a stronger online presence and present its printing products and services clearly.",
-
-    process:
-      "Designed and developed a responsive interface using Next.js and Tailwind CSS, with Node.js-powered functionality supporting dynamic content and customer interactions.",
-
-    challenges:
-      "Balancing performance, responsive design, and search visibility for a business website serving a broad audience.",
-
-    outcome:
-      "A responsive business platform that gives Three J Print Center a dedicated online presence and makes its services easier for customers to explore.",
-
-    gallery: [],
-  },
-
   {
     slug: "bryan-assistant",
     title: "Bryan Assistant",
@@ -328,5 +297,33 @@ export const projects: Project[] = [
     role: "Analyst Web Designer — eClerx / LocalSearch",
     gallery: [],
   },
+    {
+    slug: "three-j-print-center",
+    title: "Three J Print Center",
+    description:
+      "A responsive business website designed to showcase printing products and services while making information easier for customers to discover.",
+    year: "2024",
+    categories: ["Development", "Design"],
+    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Node.js"],
+    featured: true,
+    image: "/projects/3jprintcenter.webp",
 
+    live: "https://3jprintcenter.vercel.app/",
+
+    role: "UX-Designer & Developer",
+
+    overview:
+      "A business website developed for Three J Print Center to establish a stronger online presence and present its printing products and services clearly.",
+
+    process:
+      "Designed and developed a responsive interface using Next.js and Tailwind CSS, with Node.js-powered functionality supporting dynamic content and customer interactions.",
+
+    challenges:
+      "Balancing performance, responsive design, and search visibility for a business website serving a broad audience.",
+
+    outcome:
+      "A responsive business platform that gives Three J Print Center a dedicated online presence and makes its services easier for customers to explore.",
+
+    gallery: [],
+  },
 ];

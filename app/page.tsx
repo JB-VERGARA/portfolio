@@ -587,12 +587,21 @@ export default function Home() {
       >
         <span>© 2026 John Bryan Vergara</span>
 
+      <div className="flex flex-wrap items-center gap-6">
+        <a
+          href="#cookie-preferences"
+          className="transition-opacity hover:opacity-100"
+        >
+          Cookie Preferences
+        </a>
+
         <Link
           href="#top"
           className="transition-opacity hover:opacity-100"
         >
           Back to top ↑
         </Link>
+      </div>
       </div>
     </Reveal>
   </div>

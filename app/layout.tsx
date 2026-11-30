@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import "./globals.css";
 import Cursor from "@/components/Cursor";
+import CookieConsent from "@/components/privacy/CookieConsent";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://johnbryanvergara.vercel.app"),
@@ -90,19 +90,7 @@ export default function RootLayout({
       <body>
         <Cursor />
 
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-NDFLGVYVCM"
-          strategy="afterInteractive"
-        />
-
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){window.dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-NDFLGVYVCM');
-          `}
-        </Script>
+        <CookieConsent />
 
         {children}
       </body>
