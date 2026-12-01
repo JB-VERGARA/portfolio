@@ -51,7 +51,7 @@ export default function VisualWorkPage() {
           </Reveal>
 
           <Reveal delay={150}>
-            <VisualWorkGallery />
+            <VisualWorkGallery fullGallery={true} />
           </Reveal>
 
           <div className="mt-20 border-t border-[var(--border)] pt-6 md:hidden">

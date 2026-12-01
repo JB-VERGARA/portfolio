@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,10 +8,12 @@ import { visualWork } from "@/data/visual-work";
 
 type VisualWorkGalleryProps = {
   showViewAll?: boolean;
+  fullGallery?: boolean;
 };
 
 export default function VisualWorkGallery({
   showViewAll = false,
+  fullGallery = false,
 }: VisualWorkGalleryProps) {
   const displayedWork = showViewAll
     ? visualWork.slice(0, 6)
@@ -82,7 +85,7 @@ export default function VisualWorkGallery({
 
   const openViewer = (index: number) => {
     const viewerWork =
-      showViewAll && !isDesktop
+      !fullGallery && showViewAll && !isDesktop
         ? displayedWork.slice(0, 3)
         : displayedWork;
 
@@ -148,18 +151,21 @@ export default function VisualWorkGallery({
                 }
               }}
               disabled={!item.image}
-              className={`
-                group
-                block
-                w-full
-                text-left
-                focus-visible:outline-none
-                focus-visible:ring-1
-                focus-visible:ring-[var(--foreground)]
-                focus-visible:ring-offset-4
-                disabled:cursor-default
-                ${index >= 3 ? "hidden lg:block" : ""}
-              `}
+              className={[
+                "group",
+                "block",
+                "w-full",
+                "text-left",
+                "focus-visible:outline-none",
+                "focus-visible:ring-1",
+                "focus-visible:ring-[var(--foreground)]",
+                "focus-visible:ring-offset-4",
+                "disabled:cursor-default",
+                !fullGallery && showViewAll && index >= 3
+                  ? "hidden lg:block"
+                  : "",
+              ].filter(Boolean).join(" ")}
+              
               aria-label={
                 item.image
                   ? `View ${item.title}`

@@ -267,7 +267,7 @@ export default function Home() {
           </Reveal>
 
           <Reveal delay={150}>
-            <VisualWorkGallery showViewAll />
+            <VisualWorkGallery showViewAll={true} />
           </Reveal>
         </div>
       </section>
