@@ -50,9 +50,8 @@ export default function VisualWorkPage() {
             </p>
           </Reveal>
 
-          <Reveal delay={150}>
+          
             <VisualWorkGallery fullGallery={true} />
-          </Reveal>
 
           <div className="mt-20 border-t border-[var(--border)] pt-6 md:hidden">
             <Link
